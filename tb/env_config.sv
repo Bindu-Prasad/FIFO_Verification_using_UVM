@@ -12,6 +12,10 @@
 		int no_of_read_agent;
 		int no_of_write_agent;
 
+		fifo_reg_block rg_blk;
+
+		fifo_txn xtn;
+
 		write_agent_config wr_cfg[];
 		read_agent_config rd_cfg[];
 

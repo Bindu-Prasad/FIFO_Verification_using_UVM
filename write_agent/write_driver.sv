@@ -44,7 +44,7 @@
 		@(wr_drv_intf.wr_drv_cb);
 		wr_cfg.wr_drv_sent_xtn ++;
 
-		`uvm_info(get_type_name(), $sformatf("The Below Transaction about to drive in the Write Driver is %0d \n %s", wr_cfg.wr_drv_sent_xtn ++, wr_drv_xtn.sprint()), UVM_LOW)
+		`uvm_info(get_type_name(), $sformatf("The Below Transaction about to drive in the Write Driver is %0d \n %s", wr_cfg.wr_drv_sent_xtn, wr_drv_xtn.sprint()), UVM_LOW)
 
 		wr_drv_intf.wr_drv_cb.rstn <= wr_drv_xtn.rst_n;
 		wr_drv_intf.wr_drv_cb.chip_sel <= wr_drv_xtn.chip_sel;

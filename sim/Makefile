@@ -6,11 +6,12 @@ RTL= ../rtl/*.sv
 INTERFACE= ../interface/*.sv
 work= work #library name
 SVTB1= ../tb/top.sv
-INC = +incdir+../tb +incdir+../test +incdir+../write_agent +incdir+../read_agent 
+INC = +incdir+../tb +incdir+../test +incdir+../write_agent +incdir+../read_agent +incdir+../ral_agent
 SVTB2 = ../test/fifo_pkg.sv
 VSIMOPT= -vopt -voptargs=+acc 
 VSIMCOV= -coverage -sva 
 VSIMBATCH1= -c -do  " log -r /* ;coverage save -onexit mem_cov1;run -all; exit"
+VSIMBATCH2= -c -do  " log -r /* ;coverage save -onexit mem_cov2;run -all; exit"
 
 
 help:
@@ -18,8 +19,10 @@ help:
 	@echo "! USAGE   	--  make target                  								!"
 	@echo "! clean   	=>  clean the earlier log and intermediate files.  						!"
 	@echo "! sv_cmp    	=>  Create library and compile the code.           						!"
-	@echo "! run_test	=>  clean, compile & run the simulation for fifo_base_test in batch mode.				!" 
+	@echo "! run_base_test	=>  clean, compile & run the simulation for fifo_base_test in batch mode.			!" 
+	@echo "! run_reset_test	=>  clean, compile & run the simulation for reset_test in batch mode.			!" 
 	@echo "! view_wave1 =>  To view the waveform of fifo_base_test	    							!" 
+	@echo "! view_wave1 =>  To view the waveform of reset_test	    							!" 
 	@echo "! regress    =>  clean, compile and run all testcases in batch mode.		    				!"
 	@echo "! report     =>  To merge coverage reports for all testcases and  convert to html format.			!"
 	@echo "! cov        =>  To open merged coverage report in html format.							!"
@@ -32,20 +35,27 @@ sv_cmp:
 	vmap work $(work)
 	vlog -work $(work) $(INTERFACE) $(RTL) $(INC) $(SVTB2) $(SVTB1) 	
 	
-run_test: sv_cmp
+run_base_test: sv_cmp
 	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH1)  -wlf wave_file1.wlf -l test1.log  -sv_seed random  work.top +UVM_TESTNAME=fifo_base_test
 	vcover report  -cvg  -details -assert -directive -html mem_cov1
+	
+run_reset_test: 
+	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH2)  -wlf wave_file2.wlf -l test2.log  -sv_seed random  work.top +UVM_TESTNAME=reset_test
+	vcover report  -cvg  -details -assert -directive -html mem_cov2
 	
 
 view_wave1:
 	vsim -view wave_file1.wlf
+	
+view_wave2:
+	vsim -view wave_file2.wlf
 	
 
 report:
 	vcover merge fifo_cov fifo_cov1.ucdb fifo_cov2.ucdb fifo_cov3.ucdb fifo_cov4.ucdb
 	vcover report -cvg -details -html fifo_cov
 	
-regress: clean run_test report cov
+regress: clean run_base_test run_reset_test report cov
 
 cov:
 	firefox covhtmlreport/index.html&

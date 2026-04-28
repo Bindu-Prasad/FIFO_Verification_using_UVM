@@ -18,6 +18,8 @@
 		fifo_env env_h;
 		env_config m_cfg;
 
+		fifo_reg_block rg_blk;
+
 		extern function new(string name="fifo_base_test", uvm_component parent);
 		extern function void build_phase(uvm_phase phase);
 		extern function void config_tb();
@@ -75,6 +77,14 @@
 	function void  fifo_base_test :: build_phase(uvm_phase phase);
 
 		m_cfg = env_config :: type_id :: create("m_cfg");
+
+		uvm_reg :: include_coverage("*", UVM_CVR_ALL);
+
+		rg_blk = fifo_reg_block :: type_id :: create("rg_blk");
+		rg_blk.build();
+
+		m_cfg.rg_blk = this.rg_blk;
+
 		config_tb();
 
 		super.build_phase(phase);
@@ -83,3 +93,30 @@
 		
 		uvm_config_db #(env_config) :: set(this, "*", "env_config", m_cfg);
 	endfunction
+
+	class reset_test extends fifo_base_test;
+		`uvm_component_utils(reset_test)
+
+		fifo_virtual_reset_sequence rst_seqs;
+
+		extern function new(string name ="reset_test", uvm_component parent);
+		extern function void build_phase(uvm_phase phase);
+		extern task run_phase(uvm_phase phase);
+	endclass
+
+	function reset_test :: new(string name ="reset_test", uvm_component parent);
+		super.new(name, parent);
+	endfunction
+
+	function void reset_test :: build_phase(uvm_phase phase);
+		super.build_phase(phase);
+	endfunction 
+
+	task reset_test :: run_phase(uvm_phase phase);
+		phase.raise_objection(this);
+			begin
+			rst_seqs = fifo_virtual_reset_sequence :: type_id :: create("rst_seqs");
+			rst_seqs.start(env_h.v_seqrh);
+			end
+		phase.drop_objection(this);
+	endtask
