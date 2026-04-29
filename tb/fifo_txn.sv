@@ -36,6 +36,15 @@
 			`uvm_field_int(reg_data_out, UVM_ALL_ON)
 		`uvm_object_utils_end
 
+		
+		constraint proper_reg_addr { reg_addr [1:0] == 0;
+																 reg_addr dist { [8'h0:8'h14] := 85, [8'h15:8'hFF]:=15}; }
+		constraint reset_weight { rst_n dist { 1:= 80, 0:= 20};}
+		constraint chip_select_weight { chip_sel dist { 1:=80, 0:=20};}
+		constraint write_read_enb_weight { write_enb dist {0:=30, 1:=70};
+																			 read_enb dist { 0:=30, 1:=70};}
+																			 
+
 		extern function new(string name="fifo_txn");
 	endclass
 

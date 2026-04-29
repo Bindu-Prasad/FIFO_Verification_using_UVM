@@ -121,6 +121,7 @@
 	endtask
 
 	task fifo_scoreboard :: compare_data(fifo_txn rd_xtn, fifo_txn ref_xtn);
+		$display("***************************************SCOREBOARD RESULT  ***********************************************");
 		if(!rd_xtn.full == ref_xtn.full)
 				begin
 					`uvm_error(get_type_name(), "1, Full Comparison Failed")
@@ -166,6 +167,11 @@
 					`uvm_info(get_type_name(), "***Camparision is successful ***", UVM_LOW)
 					no_of_sucessful_comparison ++;
 				end
+
+		`uvm_info(get_type_name(), $sformatf("The Data from the Read Monitor is \n %s \n\n The Data from the Reference Model is  \n%s\n\n", rd_xtn.sprint(), ref_xtn.sprint()), UVM_LOW)
+
+		$display("*******************************************************************************************************");
+				
 	endtask
 
 	function void fifo_scoreboard :: extract_phase(uvm_phase phase);

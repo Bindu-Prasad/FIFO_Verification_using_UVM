@@ -2,9 +2,11 @@
 	class write_sequence extends uvm_sequence #(fifo_txn);
 		`uvm_object_utils(write_sequence)
 
-//		fifo_txn req;
+		fifo_txn req;
 
 		env_config m_cfg;
+
+		uvm_status_e status;
 
 		fifo_reg_block rg_blk;
 
@@ -22,13 +24,19 @@
 
 			this.rg_blk = m_cfg.rg_blk;
 
-//			req = fifo_txn :: type_id :: create("req");
+			req = fifo_txn :: type_id :: create("req");
 	endtask
 
 	class write_reset_sequence extends write_sequence;
 		`uvm_object_utils(write_reset_sequence)
 
 		fifo_txn req;
+
+		logic ctrl_reg;
+		logic [5:0] status_reg ;
+		logic [3:0] af_reg, ae_reg;
+		logic [7:0] d_reg;
+		logic [4:0] cnt_reg;
 
 		extern function new(string name ="write_reset_sequence");
 		extern task body();
@@ -40,18 +48,37 @@
 
 	task write_reset_sequence :: body();
 		super.body();
-
-		req = fifo_txn :: type_id :: create("req");
+		
+		this.rg_blk.ctrl_rg.write(status, 1'h1, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
+		this.rg_blk.status_rg.write(status, 6'h35, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
+		this.rg_blk.full_lvl_rg.write(status, 4'h3, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
+		this.rg_blk.empty_lvl_rg.write(status, 4'hB, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
+		this.rg_blk.data_rg.write(status, 8'hFF, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
+		this.rg_blk.count_rg.write(status, 5'h1F, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
 
 		start_item(req);
-		if(!req.randomize())
-			`uvm_fatal(get_type_name(), "Cannot Randomize the write txn")
+//		if(!req.randomize())
+//			`uvm_fatal(get_type_name(), "Cannot Randomize the write txn")
 		finish_item(req);
+
+		#2000;
+
+		this.rg_blk.ctrl_rg.read(status, ctrl_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+		this.rg_blk.status_rg.read(status, status_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+		this.rg_blk.full_lvl_rg.read(status, af_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+		this.rg_blk.empty_lvl_rg.read(status, ae_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+		this.rg_blk.data_rg.read(status, d_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+		this.rg_blk.count_rg.read(status, cnt_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+
+		`uvm_info(get_type_name(), $sformatf("\nThe Values of the register are \n Ctrl_reg -- %0h \n Status_reg --%0h \n Full_level_reg --%0h \n Empty_Level_reg--%0h \n Data_Reg --%0h \n Fifo_count_Reg -- %0h\n", ctrl_reg, status_reg, af_reg, ae_reg, d_reg, cnt_reg), UVM_LOW)
+
 	endtask
 
-	/*
+	
 	class write_random_sequence extends write_sequence;
 		`uvm_object_utils(write_random_sequence)
+
+		fifo_txn req;
 
 		extern function new(string name="write_random_sequence");
 		extern task body();
@@ -64,6 +91,9 @@
 	task write_random_sequence :: body();
 		super.body();
 
+		start_item(req);
+		finish_item(req);
+
 	endtask
-	*/
+	
 

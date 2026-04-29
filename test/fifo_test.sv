@@ -118,5 +118,38 @@
 			rst_seqs = fifo_virtual_reset_sequence :: type_id :: create("rst_seqs");
 			rst_seqs.start(env_h.v_seqrh);
 			end
+			#100000;
+		phase.drop_objection(this);
+	endtask
+
+	class random_test extends fifo_base_test;
+		`uvm_component_utils(random_test)
+
+		fifo_virtual_random_sequence v_seqs;
+		fifo_virtual_reset_sequence rst_seqs;
+
+		extern function new(string name ="random_test", uvm_component parent);
+		extern function void build_phase(uvm_phase phase);
+		extern task run_phase(uvm_phase phase);
+	endclass
+
+	function random_test :: new(string name ="random_test", uvm_component parent);
+		super.new(name, parent);
+	endfunction
+
+	function void random_test :: build_phase(uvm_phase phase);
+		super.build_phase(phase);
+	endfunction 
+
+	task random_test :: run_phase(uvm_phase phase);
+		phase.raise_objection(this);
+			begin
+			rst_seqs = fifo_virtual_reset_sequence :: type_id :: create("rst_seqs");
+			v_seqs = fifo_virtual_random_sequence :: type_id :: create("v_seqs");
+
+			rst_seqs.start(env_h.v_seqrh);
+			v_seqs.start(env_h.v_seqrh);
+			end
+			#100000;
 		phase.drop_objection(this);
 	endtask

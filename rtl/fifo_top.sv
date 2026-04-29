@@ -41,6 +41,8 @@ module fifo_top (
     reg [3:0]  af_level;
     reg [3:0]  ae_level;
     reg        clr_pulse;
+		reg [5:0]  status_reg;
+		reg [7:0]	 data_reg;
 
     assign almost_full  = (fill_level_comb >= {1'b0, af_level});
     assign almost_empty = (fill_level_comb <= {1'b0, ae_level});
@@ -68,6 +70,7 @@ module fifo_top (
             fill_level <= fill_level_comb;
 
             if (clr_pulse) begin
+								$display("%t, The Design, Clearing the fifo", $time);
                 clr_pulse <= 1'b0;
                 wr_ptr    <= 5'b0;
                 rd_ptr    <= 5'b0;
@@ -124,10 +127,21 @@ module fifo_top (
             endcase
         end
     end
+
+	//================= Code added==============================//
+	// adding the status and data register to have backdoor access
+	always @(*)
+		begin
+			status_reg = { underflow, overflow,
+                     almost_empty, almost_full,
+                      empty, full};
+			data_reg = empty ? 8'h00 : fifo_ram[rd_ptr[3:0]];
+		end
+	//=============================================================//
 		
 property write_pointer_calculation;
 	@(posedge clk) disable iff(!rst_n)
-		wr_enb && !full && !reg_sel && !clr_pulse |=>  (wr_ptr == $past(wr_ptr)+1);
+		wr_enb && !full && !reg_sel && cs && !clr_pulse |=>  (wr_ptr == $past(wr_ptr)+1);
 endproperty
 
 property read_pointer_calculation;

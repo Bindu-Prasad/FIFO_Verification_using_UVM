@@ -49,7 +49,7 @@
 			mem = fifo_ram_mem :: type_id :: create("mem");
 			mem.configure(this, "");
 
-			add_hdl_path("top.DUT", "RTL");
+			add_hdl_path("top.dut", "RTL");
 
 			ctrl_rg.add_hdl_path_slice("clr_pulse", 0, 8);
 			status_rg.add_hdl_path_slice("status_reg", 0, 8);

@@ -96,6 +96,9 @@
       	return;
     	end
 
+		$display("the write pending value is %0d", write_pending);
+		$display("the read pending  value is %0d", read_pending );
+
 		if(write_pending)
 			begin
 				if(!ref_xtn.full)
@@ -133,28 +136,37 @@
 
    		if (wr_xtn.chip_sel) 
 				begin
-					if (wr_xtn.reg_sel && wr_xtn.write_enb) 
+					if (wr_xtn.reg_sel) 
 						begin
-							reg_write_pending = 1;
-							reg_write_addr = wr_xtn.reg_addr;
-							reg_write_data = wr_xtn.data_in;
-        		 end
-					if (!wr_xtn.reg_sel && wr_xtn.chip_sel) 
+							if(wr_xtn.write_enb)
+								begin
+									reg_write_pending = 1;
+									reg_write_addr = wr_xtn.reg_addr;
+									reg_write_data = wr_xtn.data_in;
+								end
+        		end
+					else  
 						begin
-        			if (wr_xtn.write_enb && !ref_xtn.full) 
+
+        			if (wr_xtn.write_enb) 
           			begin
 									write_pending = 1'b1;
 									write_data_pending = wr_xtn.data_in;
 								end
-        			if (rd_xtn.read_enb && !ref_xtn.empty) 
-          			read_pending = 1'b1;		
+
+        			if (rd_xtn.read_enb)
+								begin	
+          				read_pending = 1'b1;
+									$display("The Debug : read_pending is %0d", read_pending);
+								end		
       			end
     		end
 
     	update_flags();
     	update_reg_read();
 
-		  $display("=======================================================================================");
+		  $display("=================================== FROM Reference Model ================================================");
+		  $display("\n-----------------------------------------------------------------------------------------------");
 			$display("%t REFERENCE MODEL: The queue (fifo_ram) size is %0d", $time, fifo_ram.size());
 			$display("The content of the queue are %0p",  fifo_ram);
 			$display("The Register Values are :");
@@ -164,7 +176,9 @@
 		 	$display("the almost empty level reg : %0b", ae_level);
 			$display("Fifo Data Register are %0b", fifo_ram[0]);
 			$display("The Fifo Count register are %0b", fifo_ram.size());
-			$display("========================================================================================");
+			$display("------------------------------------------------------------------------------------------------\n\n");
+			`uvm_info(get_type_name(), $sformatf("The Write xtn is \n%s\n\n Read Xtn is \n%s\n\n Reference Xtn is \n%s\n\n", wr_xtn.sprint(), rd_xtn.sprint(), ref_xtn.sprint()), UVM_LOW)
+			$display("========================================================================================\n");
   endtask
 
   task fifo_reference_model :: reset_all();

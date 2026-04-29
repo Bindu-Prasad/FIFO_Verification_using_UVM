@@ -28,6 +28,8 @@
 				end
 
 			`uvm_info(get_type_name(), $sformatf(" REG 2 BUS : The values of transactions are %s\n", xtn.sprint()), UVM_LOW)
+
+			return xtn;
 		endfunction
 
 		virtual function void bus2reg(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw);

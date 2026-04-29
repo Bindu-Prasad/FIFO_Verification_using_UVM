@@ -62,6 +62,8 @@
 
 	function read_subscriber :: new(string name ="read_subscriber", uvm_component parent);
 		super.new(name, parent);
+
+		read_covergroup = new();
 	endfunction
 
 	function void read_subscriber :: build_phase(uvm_phase phase);
