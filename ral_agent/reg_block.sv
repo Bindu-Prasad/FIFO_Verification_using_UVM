@@ -13,14 +13,18 @@
 		//memories
 		rand fifo_ram_mem mem;
 
-		uvm_reg_map fifo_reg_map;
+		uvm_reg_map reg_write_map;
+		uvm_reg_map reg_read_map;
 
 		function new(string name ="fifo_reg_block");
 			super.new(name, build_coverage(UVM_CVR_ALL));
 		endfunction	
 
 		virtual function void build();
-			fifo_reg_map = create_map("fifo_reg_map", 'h0, 1, UVM_LITTLE_ENDIAN, 0);
+			reg_write_map = create_map("reg_write_map", 'h0, 1, UVM_LITTLE_ENDIAN, 0);
+			reg_read_map = create_map("reg_read_map", 'h0, 1, UVM_LITTLE_ENDIAN, 0);
+
+			//default_map = reg_write_map;
 
 			ctrl_rg = control_reg :: type_id ::create("ctrl_reg");
 			ctrl_rg.configure(this, null, "");
@@ -49,7 +53,7 @@
 			mem = fifo_ram_mem :: type_id :: create("mem");
 			mem.configure(this, "");
 
-			add_hdl_path("top.dut", "RTL");
+ 			add_hdl_path("top.dut", "RTL");
 
 			ctrl_rg.add_hdl_path_slice("clr_pulse", 0, 8);
 			status_rg.add_hdl_path_slice("status_reg", 0, 8);
@@ -60,15 +64,25 @@
 
 			mem.add_hdl_path_slice("fifo_ram", 0, 8);
 			
-			fifo_reg_map.add_reg(ctrl_rg, 'h0, "WO");
-			fifo_reg_map.add_reg(status_rg, 'h4, "RO");
-			fifo_reg_map.add_reg(full_lvl_rg, 'h8, "RW");
-			fifo_reg_map.add_reg(empty_lvl_rg, 'hC, "RW");
-			fifo_reg_map.add_reg(data_rg, 'h10, "RO");
-			fifo_reg_map.add_reg(count_rg, 'h14, "RO");
+			reg_write_map.add_reg(ctrl_rg, 'h0, "WO");
+			reg_write_map.add_reg(status_rg, 'h4, "RO");
+			reg_write_map.add_reg(full_lvl_rg, 'h8, "RW");
+			reg_write_map.add_reg(empty_lvl_rg, 'hC, "RW");
+			reg_write_map.add_reg(data_rg, 'h10, "RO");
+			reg_write_map.add_reg(count_rg, 'h14, "RO");
 
 			// mem : added wrong address
-			fifo_reg_map.add_mem(mem, 'h100, "RW");
+			reg_write_map.add_mem(mem, 'h100, "RW");
+
+			reg_read_map.add_reg(ctrl_rg, 'h0, "WO");
+			reg_read_map.add_reg(status_rg, 'h4, "RO");
+			reg_read_map.add_reg(full_lvl_rg, 'h8, "RW");
+			reg_read_map.add_reg(empty_lvl_rg, 'hC, "RW");
+			reg_read_map.add_reg(data_rg, 'h10, "RO");
+			reg_read_map.add_reg(count_rg, 'h14, "RO");
+
+			// mem : added wrong address
+			reg_read_map.add_mem(mem, 'h100, "RW");
 
 			//No Register Access Test
 			//uvm_resource_db #(bit)::set({"REG::", this.ctrl_rg.get_full_name()}, "NO_REG_ACCESS_TEST",  1);

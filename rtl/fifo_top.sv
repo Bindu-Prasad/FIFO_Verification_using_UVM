@@ -65,11 +65,7 @@ module fifo_top (
             for (i = 0; i < 16; i = i + 1)
                 fifo_ram[i] <= 8'b0;
         end
-        else if (cs) begin
-            // Sample fill level for stable register read
-            fill_level <= fill_level_comb;
-
-            if (clr_pulse) begin
+        else if (clr_pulse) begin
 								$display("%t, The Design, Clearing the fifo", $time);
                 clr_pulse <= 1'b0;
                 wr_ptr    <= 5'b0;
@@ -78,7 +74,12 @@ module fifo_top (
                 for (i = 0; i < 16; i = i + 1)
                     fifo_ram[i] <= 8'b0;
             end
-            else begin
+        else if (cs) begin
+            // Sample fill level for stable register read
+            fill_level <= fill_level_comb;
+
+ 
+            
                 if (reg_sel && wr_enb) begin          // Register Write
                     case (addr)
                         8'h00: if (data_in[1]) clr_pulse <= 1'b1;
@@ -100,7 +101,7 @@ module fifo_top (
                         rd_ptr   <= rd_ptr + 1'b1;
                     end
                 end
-            end
+            
         end
     end
 
@@ -138,15 +139,25 @@ module fifo_top (
 			data_reg = empty ? 8'h00 : fifo_ram[rd_ptr[3:0]];
 		end
 	//=============================================================//
+	
+ task debug_wr_ptr();
+	$display("%t, The Debug Task :\n The Values of rstn=%0d, write_enb=%0d, full=%0d, reg_sel=%0d, cs=%0d, clr_pulse=%0d, wr_ptr=%0d", $time, rst_n, wr_enb, full, reg_sel, cs, clr_pulse, wr_ptr);
+endtask
 		
 property write_pointer_calculation;
 	@(posedge clk) disable iff(!rst_n)
-		wr_enb && !full && !reg_sel && cs && !clr_pulse |=>  (wr_ptr == $past(wr_ptr)+1);
+		((wr_enb && !full && !reg_sel && cs && !clr_pulse), debug_wr_ptr()) |=>  if($past(wr_ptr[3:0]) != 4'hF)
+																															((wr_ptr[3:0] == $past(wr_ptr[3:0])+1), debug_wr_ptr())
+																											   else
+																															((wr_ptr[3:0] == 4'h0), debug_wr_ptr());	 
 endproperty
 
 property read_pointer_calculation;
 	@(posedge clk) disable iff(!rst_n)
-	rd_enb && !empty && !reg_sel && cs && !clr_pulse |=> (rd_ptr == $past(rd_ptr) + 1);
+	rd_enb && !empty && !reg_sel && cs && !clr_pulse |=> if($past(rd_ptr[3:0]) != 4'hF)
+																													(rd_ptr[3:0] == $past(rd_ptr[3:0]) + 1)
+																											 else
+																													(rd_ptr[3:0] == 4'h0);
 endproperty
 
 property reset_wr_rd_pointer;

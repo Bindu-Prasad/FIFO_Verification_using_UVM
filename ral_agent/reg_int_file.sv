@@ -216,7 +216,7 @@
 			super.new(name, 5, build_coverage(UVM_CVR_FIELD_VALS));
 
 			add_coverage(build_coverage(UVM_CVR_FIELD_VALS));
-			if(has_coverage(UVM_CVR_FIELD_VALS))
+ 			if(has_coverage(UVM_CVR_FIELD_VALS))
 				reg_cvrgrp_cnt = new();
 		endfunction
 

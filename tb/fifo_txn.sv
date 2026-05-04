@@ -18,6 +18,8 @@
 		bit [7:0] fifo_data_out;
 		bit [7:0] reg_data_out;
 
+		static int no_of_xtn;
+
 		`uvm_object_utils_begin(fifo_txn)
 			`uvm_field_int(rst_n, UVM_ALL_ON)
 			`uvm_field_int(chip_sel, UVM_ALL_ON)
@@ -46,8 +48,13 @@
 																			 
 
 		extern function new(string name="fifo_txn");
+		extern function void post_randomize();
 	endclass
 
 	function fifo_txn :: new(string name="fifo_txn");
 		super.new(name);
+	endfunction
+
+	function void fifo_txn :: post_randomize();
+		no_of_xtn ++;
 	endfunction

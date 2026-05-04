@@ -96,23 +96,6 @@
       	return;
     	end
 
-		$display("the write pending value is %0d", write_pending);
-		$display("the read pending  value is %0d", read_pending );
-
-		if(write_pending)
-			begin
-				if(!ref_xtn.full)
-					fifo_ram.push_back(write_data_pending);
-				write_pending =0;
-			end
-
-		if(read_pending)
-			begin
-				if(!ref_xtn.empty)
-					ref_xtn.fifo_data_out = fifo_ram.pop_front();
-				read_pending = 0;
-			end
-
 			$display("the clear pulse value is %0d", clr_pulse);
 			if (clr_pulse) 
 				begin
@@ -132,6 +115,25 @@
         	endcase
 					reg_write_pending =0;
 				end
+
+		$display("the write pending value is %0d", write_pending);
+		$display("the read pending  value is %0d", read_pending );
+
+		if(write_pending)
+			begin
+				if(!ref_xtn.full)
+					fifo_ram.push_back(write_data_pending);
+				write_pending =0;
+			end
+
+		if(read_pending)
+			begin
+				if(!ref_xtn.empty)
+					ref_xtn.fifo_data_out = fifo_ram.pop_front();
+				read_pending = 0;
+			end
+
+
 
 
    		if (wr_xtn.chip_sel) 

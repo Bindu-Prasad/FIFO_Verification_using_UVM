@@ -32,8 +32,8 @@
 																						 	//ignore_bins NO_REG = {[0:255]} with (! item inside {0, 4, 8, 12, 16, 20});	
 																							}
 			data_in_cp: coverpoint wr_cov_xtn.data_in { bins FIFO_LEVELS[4] = {[0:15]};
-																							 bins CR_REG[] = {0, 2};
 																							 bins FIFO_DATA[4] = default;}
+			ctrl_data_in_cp	:	coverpoint wr_cov_xtn.data_in[1] iff(wr_cov_xtn.reg_sel && wr_cov_xtn.chip_sel && wr_cov_xtn.write_enb && wr_cov_xtn.reg_addr==0) { bins CTRL_DATA[] = {0,1};}
 			write_enb_cp	:	coverpoint wr_cov_xtn.write_enb { bins WR_DSB = {0};
 																								 bins WR_ENB = {1};}
 			trans_write_enb_cp	:	coverpoint wr_cov_xtn.write_enb { bins WR_DSB_TO_ENB =  (0 => 1);
@@ -48,7 +48,6 @@
 																bins WRITE_TO_FIFO_COUNT_REG = binsof(chip_sel_cp.ONE) && binsof(reg_sel_cp.REG_MODE) && binsof(write_enb_cp.WR_ENB)&&binsof(reg_addr_cp.FIFO_COUNT_REG);}
 			reg_addr_data_in_cr : cross /*iff(wr_cov_xtn.rstn && wr_cov_xtn.chip_sel && wr_cov_xtn.reg_sel && wr_cov_xtn.wr_enb)*/ reg_addr_cp, data_in_cp {
 														option.cross_auto_bin_max =0;
-														bins WR_CONTROL_REG = binsof(reg_addr_cp.CONTROL_REG) && binsof(data_in_cp.CR_REG);
 															bins WR_FULL_LVL_REG	= binsof(reg_addr_cp.ALMOST_FULL_LVL_REG) && binsof(data_in_cp.FIFO_LEVELS);
 															bins WR_EMPTY_LVL_REG = binsof(reg_addr_cp.ALMOST_EMPTY_LVL_REG) && binsof(data_in_cp.FIFO_LEVELS);}
 			reg_mode_write_enb_cr :	cross reg_sel_cp, write_enb_cp;

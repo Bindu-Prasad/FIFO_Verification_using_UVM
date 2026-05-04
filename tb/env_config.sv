@@ -5,6 +5,7 @@
 		bit has_scoreboard;
 		bit has_virtual_sequencer;
 		bit has_reference_model;
+		bit has_reg_model;
 
 		bit has_read_agent;
 		bit has_write_agent;

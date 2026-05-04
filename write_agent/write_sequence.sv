@@ -37,6 +37,7 @@
 		logic [3:0] af_reg, ae_reg;
 		logic [7:0] d_reg;
 		logic [4:0] cnt_reg;
+		logic [7:0] mem_data[16];
 
 		extern function new(string name ="write_reset_sequence");
 		extern task body();
@@ -49,12 +50,23 @@
 	task write_reset_sequence :: body();
 		super.body();
 		
-		this.rg_blk.ctrl_rg.write(status, 1'h1, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
-		this.rg_blk.status_rg.write(status, 6'h35, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
-		this.rg_blk.full_lvl_rg.write(status, 4'h3, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
-		this.rg_blk.empty_lvl_rg.write(status, 4'hB, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
-		this.rg_blk.data_rg.write(status, 8'hFF, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
-		this.rg_blk.count_rg.write(status, 5'h1F, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map), .parent(this));
+		this.rg_blk.ctrl_rg.write(status, 1'h1, .path(UVM_BACKDOOR));
+		this.rg_blk.status_rg.write(status, 6'h35, .path(UVM_BACKDOOR));
+		this.rg_blk.full_lvl_rg.write(status, 4'h3, .path(UVM_BACKDOOR));
+		this.rg_blk.empty_lvl_rg.write(status, 4'hB, .path(UVM_BACKDOOR));
+		this.rg_blk.data_rg.write(status, 8'hFF, .path(UVM_BACKDOOR));
+		this.rg_blk.count_rg.write(status, 5'h1F, .path(UVM_BACKDOOR));
+
+		for(int i=0; i<16; i++)
+			this.rg_blk.mem.write(status, i, 8'hFF, .path(UVM_BACKDOOR), .map(rg_blk.reg_write_map));
+
+
+		for(int i=0; i<16; i++)
+			begin
+				this.rg_blk.mem.read(status, i, mem_data[i], .path(UVM_BACKDOOR));
+			end
+			
+		`uvm_info(get_type_name(), $sformatf("The Values of memory are %p", mem_data), UVM_LOW)
 
 		start_item(req);
 //		if(!req.randomize())
@@ -63,14 +75,21 @@
 
 		#2000;
 
-		this.rg_blk.ctrl_rg.read(status, ctrl_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
-		this.rg_blk.status_rg.read(status, status_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
-		this.rg_blk.full_lvl_rg.read(status, af_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
-		this.rg_blk.empty_lvl_rg.read(status, ae_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
-		this.rg_blk.data_rg.read(status, d_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
-		this.rg_blk.count_rg.read(status, cnt_reg, .path(UVM_BACKDOOR), .map(rg_blk.fifo_reg_map));
+		this.rg_blk.ctrl_rg.read(status, ctrl_reg, .path(UVM_BACKDOOR));
+		this.rg_blk.status_rg.read(status, status_reg, .path(UVM_BACKDOOR));
+		this.rg_blk.full_lvl_rg.read(status, af_reg, .path(UVM_BACKDOOR));
+		this.rg_blk.empty_lvl_rg.read(status, ae_reg, .path(UVM_BACKDOOR));
+		this.rg_blk.data_rg.read(status, d_reg, .path(UVM_BACKDOOR));
+		this.rg_blk.count_rg.read(status, cnt_reg, .path(UVM_BACKDOOR));
+
+		for(int i=0; i<16; i++)
+			begin
+				this.rg_blk.mem.read(status, i, mem_data[i], .path(UVM_BACKDOOR));
+			end
 
 		`uvm_info(get_type_name(), $sformatf("\nThe Values of the register are \n Ctrl_reg -- %0h \n Status_reg --%0h \n Full_level_reg --%0h \n Empty_Level_reg--%0h \n Data_Reg --%0h \n Fifo_count_Reg -- %0h\n", ctrl_reg, status_reg, af_reg, ae_reg, d_reg, cnt_reg), UVM_LOW)
+
+		`uvm_info(get_type_name(), $sformatf("The Values of memory are %p", mem_data), UVM_LOW)
 
 	endtask
 

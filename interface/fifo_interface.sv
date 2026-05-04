@@ -55,11 +55,24 @@
 			input underflow;
 			input fifo_data_out;
 			input reg_data_out;
+			input rstn;
+			input chip_sel;
+			input reg_sel;
+			input addr;
+			input data_in;
+			input wr_enb;
+
 		endclocking
 
 		// Read Monitor Clokiong Block
 		clocking rd_mon_cb @(posedge clk);
 			default input #1 output #1;
+			input rstn;
+			input chip_sel;
+			input reg_sel;
+			input addr;
+			input data_in;
+			input wr_enb;
 			input rd_enb;
 			input full;
 			input empty;

@@ -48,6 +48,16 @@
 
 	task read_monitor :: collect_data();
 		@(rd_mon_intf.rd_mon_cb);
+
+		// Extra code added to work on RAL Frontdoor//
+		rdmon_xtn.rst_n = rd_mon_intf.rd_mon_cb.rstn;
+		rdmon_xtn.chip_sel = rd_mon_intf.rd_mon_cb.chip_sel;
+		rdmon_xtn.reg_sel = rd_mon_intf.rd_mon_cb.reg_sel;
+		rdmon_xtn.reg_addr = rd_mon_intf.rd_mon_cb.addr;
+		rdmon_xtn.data_in = rd_mon_intf.rd_mon_cb.data_in;
+		rdmon_xtn.write_enb = rd_mon_intf.rd_mon_cb.wr_enb;
+		// Extra code added to work on RAL Frontdoor//
+
 		rdmon_xtn.read_enb = rd_mon_intf.rd_mon_cb.rd_enb;
 		rdmon_xtn.full = rd_mon_intf.rd_mon_cb.full;
 		rdmon_xtn.empty = rd_mon_intf.rd_mon_cb.empty;
