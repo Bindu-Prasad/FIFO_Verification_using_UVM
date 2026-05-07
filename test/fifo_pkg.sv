@@ -15,6 +15,8 @@
 		`include "write_agent_config.sv"
 		`include "env_config.sv"
 
+		`include "monitor_callback.sv"
+
 		`include "read_sequence.sv"
 		`include "read_subscriber.sv"
 		`include "read_sequencer.sv"

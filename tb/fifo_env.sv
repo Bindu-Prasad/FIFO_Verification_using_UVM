@@ -130,11 +130,11 @@
 
 		write_predictor.map = m_cfg.rg_blk.reg_write_map;
 		write_predictor.adapter = adpt;
-		//m_cfg.rg_blk.reg_write_map.set_auto_predict(0);
+		m_cfg.rg_blk.reg_write_map.set_auto_predict(0);
 
 		read_predictor.map = m_cfg.rg_blk.reg_read_map;
 		read_predictor.adapter = adpt;
-		//m_cfg.rg_blk.reg_read_map.set_auto_predict(0);
+		m_cfg.rg_blk.reg_read_map.set_auto_predict(0);
 
 	
 	endfunction 

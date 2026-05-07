@@ -319,6 +319,8 @@
 		`uvm_object_utils(fifo_default_sequence)
 
 		 uvm_reg_hw_reset_seq rst_seq;
+		 uvm_reg_bit_bash_seq bash_seq;
+		 uvm_reg_access_seq acc_seq;
 
 		extern function new(string name ="fifo_default_sequence");
 		extern task body();
@@ -331,39 +333,46 @@
 	task fifo_default_sequence :: body();
 		super.body();
 
-		//wr_seqs = write_random_sequence :: type_id :: create("wr_seqs");
-		//rd_seqs = read_random_sequence :: type_id :: create("rd_seqs");
 		rst_seq = uvm_reg_hw_reset_seq :: type_id :: create("rst_seq");
+		bash_seq = uvm_reg_bit_bash_seq :: type_id :: create("bash_seq");
+		acc_seq = uvm_reg_access_seq :: type_id :: create("acc_seq");
 
 		rst_seq.model = rg_blk;
-		`uvm_info(get_type_name(), $sformatf("The Register Values in Register Block is \n %s", rg_blk.sprint()), UVM_LOW)
 		rst_seq.start(wr_seqrh[0]);
 		`uvm_info(get_type_name(), $sformatf("The Register Values in Register Block is \n %s", rg_blk.sprint()), UVM_LOW)
 
-	/*	repeat(300)
-			begin
-				assert(xtn.randomize() with {
-								read_enb dist {0:=90, 1:= 10};
-								chip_sel dist { 0:= 90, 1:=10};
-								reg_sel dist {0:= 50, 1:= 50};
-								rst_n dist { 0:= 90, 1:=10 };
-								reg_addr dist {0:= 20, 4:=20,  8:=20, 12:=20, 16:=20, 20:=20};
-								});
-				
-				$cast(rd_xtn, xtn.clone());
-				$cast(wr_xtn, xtn.clone());
+		bash_seq.model = rg_blk;
+		bash_seq.start(wr_seqrh[0]);
 
-				fork
-					begin
-						wr_seqs.req = wr_xtn;
-						for(int i=0; i<m_cfgh.no_of_write_agent; i++)
-							wr_seqs.start(wr_seqrh[i]);
-					end
-					begin
-						rd_seqs.req = rd_xtn;
-						for(int i=0; i<m_cfgh.no_of_read_agent;i++)
-							rd_seqs.start(rd_seqrh[i]);
-					end	
-				join
-			end*/
+		acc_seq.model = rg_blk;
+		acc_seq.start(wr_seqrh[0]);
+
 	endtask
+
+
+	class fifo_ral_frontdoor_sequence extends fifo_virtual_sequence;
+		`uvm_object_utils(fifo_ral_frontdoor_sequence)
+
+
+		bit [7:0] full_rg;
+		bit [7:0] empty_rg;
+		
+		extern function new(string name ="fifo_ral_frontdoor_sequence");
+		extern task body();
+	endclass
+
+	function fifo_ral_frontdoor_sequence :: new(string name ="fifo_ral_frontdoor_sequence");
+		super.new(name);
+	endfunction
+
+	task fifo_ral_frontdoor_sequence :: body();
+		super.body();
+
+		rg_blk.full_lvl_rg.write(status, 8'h02, UVM_FRONTDOOR);
+		rg_blk.empty_lvl_rg.write(status, 8'h0E, UVM_FRONTDOOR);
+
+		rg_blk.full_lvl_rg.read(status, full_rg, UVM_FRONTDOOR);
+		rg_blk.empty_lvl_rg.read(status, empty_rg, UVM_FRONTDOOR);
+	endtask
+
+

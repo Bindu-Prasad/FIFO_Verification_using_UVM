@@ -2,6 +2,8 @@
 	class read_monitor extends uvm_monitor;
 		`uvm_component_utils(read_monitor)
 
+		`uvm_register_cb(read_monitor, monitor_callback)
+
 		uvm_analysis_port #(fifo_txn) rd_mon_ap;
 		virtual fifo_interface.rd_mon_mp rd_mon_intf;
 		read_agent_config rd_cfg;
@@ -70,7 +72,10 @@
 
 		rd_cfg.rd_mon_rcvd_xtn ++;
 
+		
 		`uvm_info(get_type_name(), $sformatf("The transaction collected in the read monitor %0d\n %s", rd_cfg.rd_mon_rcvd_xtn, rdmon_xtn.sprint()), UVM_LOW)
+
+		`uvm_do_callbacks(read_monitor, monitor_callback, display_xtn(this, rdmon_xtn))
 
 		rd_mon_ap.write(rdmon_xtn);
 	endtask

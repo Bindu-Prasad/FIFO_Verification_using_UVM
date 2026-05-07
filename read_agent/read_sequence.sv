@@ -43,8 +43,6 @@
 		super.body();
 
 		start_item(req);
-//		if(!req.randomize())
-//			`uvm_fatal(get_type_name(), "Cannot randomize Read xtn")
 		finish_item(req);
 	endtask
 

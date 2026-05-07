@@ -2,6 +2,8 @@
 	class write_monitor extends uvm_monitor;
 		`uvm_component_utils(write_monitor)
 
+		`uvm_register_cb(write_monitor, monitor_callback)
+
 		uvm_analysis_port #(fifo_txn) wr_mon_ap;
 		virtual fifo_interface.wr_mon_mp wr_mon_intf;
 		write_agent_config wr_cfg;
@@ -63,6 +65,8 @@
 		wr_cfg.wr_mon_rcvd_xtn++;
 
 		`uvm_info(get_type_name(), $sformatf("The Transaction collected in the write_monitor %0d \n %s", wr_cfg.wr_mon_rcvd_xtn, wrmon_xtn.sprint()), UVM_LOW)
+
+		`uvm_do_callbacks(write_monitor, monitor_callback, display_xtn(this, wrmon_xtn))
 
 		wr_mon_ap.write(wrmon_xtn);
 	endtask

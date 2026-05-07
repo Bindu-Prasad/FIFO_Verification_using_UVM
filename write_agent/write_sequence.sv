@@ -69,8 +69,6 @@
 		`uvm_info(get_type_name(), $sformatf("The Values of memory are %p", mem_data), UVM_LOW)
 
 		start_item(req);
-//		if(!req.randomize())
-//			`uvm_fatal(get_type_name(), "Cannot Randomize the write txn")
 		finish_item(req);
 
 		#2000;
