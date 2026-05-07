@@ -1,0 +1,40 @@
+
+	`timescale 1ns/1ps
+	interface write_interface (input bit clk);
+		logic rstn;
+
+		logic chip_sel;
+		logic reg_sel;
+
+		logic [7:0] addr;
+		logic [7:0] data_in;
+		logic wr_enb;
+
+		// Write Driver clocking block
+		clocking wr_drv_cb @(posedge clk);
+			default input #1 output #1;
+			output rstn;
+			output chip_sel;
+			output reg_sel;
+			output addr;
+			output data_in;
+			output wr_enb;
+		endclocking
+
+		//Write Monitor clocking block
+		clocking wr_mon_cb @(posedge clk);
+			default input #1 output #1;
+			input rstn;
+			input chip_sel;
+			input reg_sel;
+			input addr;
+			input data_in;
+			input wr_enb;
+		endclocking
+
+		//modports
+		modport wr_drv_mp (clocking wr_drv_cb);
+		modport wr_mon_mp (clocking wr_mon_cb);
+
+	endinterface
+

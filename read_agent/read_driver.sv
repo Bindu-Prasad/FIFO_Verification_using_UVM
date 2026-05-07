@@ -2,7 +2,7 @@
 	class read_driver extends uvm_driver #(fifo_txn);
 		`uvm_component_utils(read_driver)
 
-		virtual fifo_interface.rd_drv_mp rd_drv_intf;
+		virtual read_interface.rd_drv_mp rd_drv_intf;
 		read_agent_config rd_cfg;
 
 		extern function new(string name="read_driver", uvm_component parent);
@@ -29,15 +29,19 @@
 	function void read_driver :: connect_phase(uvm_phase phase);
 		super.connect_phase(phase);
 
-		this.rd_drv_intf = rd_cfg.fifo_intf;
+		this.rd_drv_intf = rd_cfg.read_intf;
 	endfunction
 
 task read_driver :: run_phase(uvm_phase phase);
+		int i =1;
 		forever
 			begin
+				`uvm_info(get_type_name(),$sformatf("read driver is about to get transaction with a number %0d", i), UVM_LOW)
 				seq_item_port.get_next_item(req);
+				`uvm_info(get_type_name(),$sformatf("read driver has got the transaction from sequence with a number %0d", i), UVM_LOW)
 				drive_to_dut(req);
 				seq_item_port.item_done();
+				i++;
 			end
 	endtask
 

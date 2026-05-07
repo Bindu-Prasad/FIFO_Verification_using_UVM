@@ -45,8 +45,8 @@
 					begin
 						wr_cfg[i] = write_agent_config :: type_id :: create($sformatf("wr_cfg[%0d]", i));
 
-						if(!uvm_config_db #(virtual fifo_interface)::get(this, "", "fifo_interface", wr_cfg[i].fifo_intf))
-							`uvm_fatal(get_type_name(), "Cannot get the fifo_interface from uvm_config db")
+						if(!uvm_config_db #(virtual write_interface)::get(this, "", "write_interface", wr_cfg[i].write_intf))
+							`uvm_fatal(get_type_name(), "Cannot get the write_interface from uvm_config db")
 						wr_cfg[i].is_active = UVM_ACTIVE;
 						m_cfg.wr_cfg[i] = wr_cfg[i];
 					end
@@ -61,8 +61,8 @@
 					begin
 						rd_cfg[i] = read_agent_config :: type_id :: create($sformatf("rd_cfg[%0d]", i));
 
-						if(!uvm_config_db #(virtual fifo_interface)::get(this, "", "fifo_interface", rd_cfg[i].fifo_intf))
-							`uvm_fatal(get_type_name(), "Cannot get the fifo_interface from uvm_config db")
+						if(!uvm_config_db #(virtual read_interface)::get(this, "", "read_interface", rd_cfg[i].read_intf))
+							`uvm_fatal(get_type_name(), "Cannot get the read_interface from uvm_config db")
 						rd_cfg[i].is_active = UVM_ACTIVE;
 						m_cfg.rd_cfg[i] = rd_cfg[i];
 					end

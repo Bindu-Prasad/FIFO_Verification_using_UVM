@@ -1,0 +1,51 @@
+
+	`timescale 1ns/1ps
+	interface read_interface (input bit clk);
+
+		logic rd_enb;
+
+		logic full;
+		logic empty;
+		logic almost_full;
+		logic almost_empty;
+		logic overflow;
+		logic underflow;
+
+		logic [7:0] fifo_data_out;
+		logic [7:0] reg_data_out;
+
+
+		//Read Driver Clocking Block
+		clocking rd_drv_cb @(posedge clk);
+			default input #1 output #1;
+			output rd_enb;
+			input full;
+			input empty;
+			input almost_full;
+			input almost_empty;
+			input overflow;
+			input underflow;
+			input fifo_data_out;
+			input reg_data_out;
+		endclocking
+
+		// Read Monitor Clokiong Block
+		clocking rd_mon_cb @(posedge clk);
+			default input #1 output #1;
+			input rd_enb;
+			input full;
+			input empty;
+			input almost_full;
+			input almost_empty;
+			input overflow;
+			input underflow;
+			input fifo_data_out;
+			input reg_data_out;
+		endclocking
+
+		//modports
+		modport rd_drv_mp (clocking rd_drv_cb);
+		modport rd_mon_mp (clocking rd_mon_cb);
+
+	endinterface
+

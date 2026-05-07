@@ -2,7 +2,7 @@
 	class write_driver extends uvm_driver #(fifo_txn);
 		`uvm_component_utils(write_driver)
 
-		virtual fifo_interface.wr_drv_mp wr_drv_intf;
+		virtual write_interface.wr_drv_mp wr_drv_intf;
 		write_agent_config wr_cfg;
 
 		extern function new(string name="write_driver", uvm_component parent);
@@ -28,7 +28,7 @@
 	function void write_driver :: connect_phase(uvm_phase phase);
 		super.connect_phase(phase);
 
-		this.wr_drv_intf = wr_cfg.fifo_intf;
+		this.wr_drv_intf = wr_cfg.write_intf;
 	endfunction
 
 	task write_driver :: run_phase(uvm_phase phase);

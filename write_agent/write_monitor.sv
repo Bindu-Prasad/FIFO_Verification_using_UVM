@@ -5,7 +5,7 @@
 		`uvm_register_cb(write_monitor, monitor_callback)
 
 		uvm_analysis_port #(fifo_txn) wr_mon_ap;
-		virtual fifo_interface.wr_mon_mp wr_mon_intf;
+		virtual write_interface.wr_mon_mp wr_mon_intf;
 		write_agent_config wr_cfg;
 
 		fifo_txn wrmon_xtn;
@@ -38,7 +38,7 @@
 	function void write_monitor :: connect_phase(uvm_phase phase);
 		super.connect_phase(phase);
 
-		this.wr_mon_intf = wr_cfg.fifo_intf;
+		this.wr_mon_intf = wr_cfg.write_intf;
 	endfunction
 
 	function void write_monitor :: end_of_elaboration_phase(uvm_phase phase);

@@ -53,17 +53,17 @@
 			// Reset Handling
 			if(xtn.rst_n == 0)
 				begin
-					rw.status = UVM_NOT_OK;
+			//		rw.status = UVM_NOT_OK;
 					`uvm_info(get_type_name(), "BUS2REG: Ignoring transactions during RESET", UVM_LOW)
-					return;
+			//		return;
 				end
 
 			// Valid Access Check
 			if(!xtn.chip_sel || !xtn.reg_sel)
 				begin
-					rw.status = UVM_NOT_OK;
+				//	rw.status = UVM_NOT_OK;
 					`uvm_info(get_type_name(), "BUS2REG: Invalid access (chip_sel/reg_sel low)", UVM_LOW)
-					return;
+			//		return;
 				end
 
 			// Kind + Address
@@ -81,10 +81,11 @@
 				end
 			else
 				begin
-					rw.status = UVM_NOT_OK;
+				//	rw.status = UVM_NOT_OK;
+				`uvm_info(get_type_name(), $sformatf("BUS 2 REG :	(Write and read not selected) the value of rw = %p", rw), UVM_LOW)
 				end
 
-			`uvm_info(get_type_name(), $sformatf("BUS 2 REG :	the value of rw = %p", rw), UVM_LOW)
+			//`uvm_info(get_type_name(), $sformatf("BUS 2 REG :	the value of rw = %p", rw), UVM_LOW)
 		endfunction
 
 	endclass

@@ -338,7 +338,7 @@
 		acc_seq = uvm_reg_access_seq :: type_id :: create("acc_seq");
 
 		rst_seq.model = rg_blk;
-		rst_seq.start(wr_seqrh[0]);
+		rst_seq.start(m_sequencer);
 		`uvm_info(get_type_name(), $sformatf("The Register Values in Register Block is \n %s", rg_blk.sprint()), UVM_LOW)
 
 		bash_seq.model = rg_blk;
