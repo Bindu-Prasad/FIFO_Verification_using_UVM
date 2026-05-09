@@ -114,3 +114,34 @@
 	endtask
 	
 
+	class write_default_sequence extends write_sequence;
+		`uvm_object_utils(write_default_sequence)
+
+		fifo_txn req;
+
+		int no_of_trans=0;
+
+		extern function new(string name="write_default_sequence");
+		extern task body();
+	endclass
+
+	function write_default_sequence :: new(string name="write_default_sequence");
+		super.new(name);
+	endfunction
+
+	task write_default_sequence :: body();
+		super.body();
+
+		repeat(50)
+			begin
+				`uvm_do_with( req, { if (no_of_trans == 0)
+													rst_n == 0;
+												else
+													{ rst_n ==1;
+														req.chip_sel ==1;}
+														})
+				no_of_trans++;
+			end
+	endtask
+	
+

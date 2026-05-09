@@ -33,15 +33,15 @@
 	endfunction
 
 task read_driver :: run_phase(uvm_phase phase);
-		int i =1;
+	//	int i =1;
 		forever
 			begin
-				`uvm_info(get_type_name(),$sformatf("read driver is about to get transaction with a number %0d", i), UVM_LOW)
+		//		`uvm_info(get_type_name(),$sformatf("read driver is about to get transaction with a number %0d", i), UVM_LOW)
 				seq_item_port.get_next_item(req);
-				`uvm_info(get_type_name(),$sformatf("read driver has got the transaction from sequence with a number %0d", i), UVM_LOW)
+			//	`uvm_info(get_type_name(),$sformatf("read driver has got the transaction from sequence with a number %0d", i), UVM_LOW)
 				drive_to_dut(req);
 				seq_item_port.item_done();
-				i++;
+		//		i++;
 			end
 	endtask
 

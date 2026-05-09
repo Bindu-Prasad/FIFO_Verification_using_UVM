@@ -276,29 +276,29 @@
 	endtask
 
 
-	class fifo_default_sequence_test extends fifo_base_test;
-		`uvm_component_utils(fifo_default_sequence_test)
+	class fifo_builtin_seq_test extends fifo_base_test;
+		`uvm_component_utils(fifo_builtin_seq_test)
 
-		fifo_default_sequence v_seqs;
+		fifo_builtin_sequence v_seqs;
 		fifo_virtual_reset_sequence rst_seqs;
 
-		extern function new(string name ="fifo_default_sequence_test", uvm_component parent);
+		extern function new(string name ="fifo_builtin_seq_test", uvm_component parent);
 		extern function void build_phase(uvm_phase phase);
 		extern task run_phase(uvm_phase phase);
 	endclass
 
-	function fifo_default_sequence_test :: new(string name ="fifo_default_sequence_test", uvm_component parent);
+	function fifo_builtin_seq_test :: new(string name ="fifo_builtin_seq_test", uvm_component parent);
 		super.new(name, parent);
 	endfunction
 
-	function void fifo_default_sequence_test :: build_phase(uvm_phase phase);
+	function void fifo_builtin_seq_test :: build_phase(uvm_phase phase);
 		super.build_phase(phase);
 	endfunction 
 
-	task fifo_default_sequence_test :: run_phase(uvm_phase phase);
+	task fifo_builtin_seq_test :: run_phase(uvm_phase phase);
 		phase.raise_objection(this);
 			begin
-			v_seqs = fifo_default_sequence :: type_id :: create("v_seqs");
+			v_seqs = fifo_builtin_sequence :: type_id :: create("v_seqs");
 			rst_seqs = fifo_virtual_reset_sequence :: type_id :: create("rst_seqs");
 
 			rst_seqs.start(env_h.v_seqrh);
@@ -312,7 +312,7 @@
 	class fifo_ral_frontdoor_test extends fifo_base_test;
 		`uvm_component_utils(fifo_ral_frontdoor_test)
 
-		fifo_ral_frontdoor_sequence v_seqs;
+		fifo_default_sequence v_seqs;
 		fifo_virtual_reset_sequence rst_seqs;
 
 		extern function new(string name ="fifo_ral_frontdoor_test", uvm_component parent);
@@ -331,10 +331,45 @@
 	task fifo_ral_frontdoor_test :: run_phase(uvm_phase phase);
 		phase.raise_objection(this);
 			begin
-			v_seqs = fifo_ral_frontdoor_sequence :: type_id :: create("v_seqs");
+			v_seqs = fifo_default_sequence :: type_id :: create("v_seqs");
 			rst_seqs = fifo_virtual_reset_sequence :: type_id :: create("rst_seqs");
 
 			rst_seqs.start(env_h.v_seqrh);
+			v_seqs.start(env_h.v_seqrh);
+			end
+			#100000;
+		phase.drop_objection(this);
+	endtask
+
+
+	class fifo_default_sequence_test extends fifo_base_test;
+		`uvm_component_utils(fifo_default_sequence_test)
+
+		fifo_default_sequence v_seqs;
+
+		extern function new(string name ="fifo_default_sequence_test", uvm_component parent);
+		extern function void build_phase(uvm_phase phase);
+		extern function void end_of_elaboration_phase(uvm_phase phase);
+		extern task run_phase(uvm_phase phase);
+	endclass
+
+	function fifo_default_sequence_test :: new(string name ="fifo_default_sequence_test", uvm_component parent);
+		super.new(name, parent);
+	endfunction
+
+	function void fifo_default_sequence_test :: build_phase(uvm_phase phase);
+		super.build_phase(phase);
+	endfunction 
+
+	function void fifo_default_sequence_test :: end_of_elaboration_phase(uvm_phase phase);
+		uvm_config_db #(uvm_object_wrapper)::set(null, "uvm_test_top.env_h.rd_agt_toph.rd_agnth[0].seqrh.run_phase", "default_sequence", read_default_sequence::get_type());
+	endfunction
+
+	task fifo_default_sequence_test :: run_phase(uvm_phase phase);
+		phase.raise_objection(this);
+			begin
+			v_seqs = fifo_default_sequence :: type_id :: create("v_seqs");
+
 			v_seqs.start(env_h.v_seqrh);
 			end
 			#100000;

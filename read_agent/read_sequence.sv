@@ -67,3 +67,22 @@
 		finish_item(req);
 	endtask
 	
+	class read_default_sequence extends read_sequence;
+		`uvm_object_utils(read_default_sequence)
+
+		fifo_txn req;
+
+		extern function new(string name="read_default_sequence");
+		extern task body();
+	endclass
+
+	function read_default_sequence :: new(string name="read_default_sequence");
+		super.new(name);
+	endfunction
+
+	task read_default_sequence :: body();
+		super.body();
+		repeat(50)
+			`uvm_do_with( req, {read_enb == 1'b1;})
+	endtask
+	

@@ -315,22 +315,22 @@
 	endtask
 
 
-	class fifo_default_sequence extends fifo_virtual_sequence;
-		`uvm_object_utils(fifo_default_sequence)
+	class fifo_builtin_sequence extends fifo_virtual_sequence;
+		`uvm_object_utils(fifo_builtin_sequence)
 
 		 uvm_reg_hw_reset_seq rst_seq;
 		 uvm_reg_bit_bash_seq bash_seq;
 		 uvm_reg_access_seq acc_seq;
 
-		extern function new(string name ="fifo_default_sequence");
+		extern function new(string name ="fifo_builtin_sequence");
 		extern task body();
 	endclass
 
-	function fifo_default_sequence :: new(string name ="fifo_default_sequence");
+	function fifo_builtin_sequence :: new(string name ="fifo_builtin_sequence");
 		super.new(name);
 	endfunction
 
-	task fifo_default_sequence :: body();
+	task fifo_builtin_sequence :: body();
 		super.body();
 
 		rst_seq = uvm_reg_hw_reset_seq :: type_id :: create("rst_seq");
@@ -374,5 +374,34 @@
 		rg_blk.full_lvl_rg.read(status, full_rg, UVM_FRONTDOOR);
 		rg_blk.empty_lvl_rg.read(status, empty_rg, UVM_FRONTDOOR);
 	endtask
+
+
+	class fifo_default_sequence extends fifo_virtual_sequence;
+		`uvm_object_utils(fifo_default_sequence)
+
+		write_default_sequence wr_seqs;
+
+		extern function new(string name ="fifo_default_sequence");
+		extern task body();
+	endclass
+
+	function fifo_default_sequence :: new(string name ="fifo_default_sequence");
+		super.new(name);
+	endfunction
+
+	task fifo_default_sequence :: body();
+		super.body();
+
+		wr_seqs = write_default_sequence :: type_id :: create("wr_seqs");
+
+		begin
+			for(int i=0; i<m_cfgh.no_of_write_agent; i++)
+				wr_seqs.start(wr_seqrh[i]);
+		end
+
+
+
+	endtask
+
 
 
