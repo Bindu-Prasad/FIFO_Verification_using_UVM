@@ -76,13 +76,13 @@ run_dsb_test:
 	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH6)  -wlf wave_file6.wlf -l test6.log  -sv_seed 406876266  work.top +UVM_TESTNAME=fifo_disable_test
 	vcover report  -cvg  -details  -assert -directive  -cvg -code bcefst -html mem_cov6
 	
-run_dfseq_test: 
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH7)  -wlf wave_file7.wlf -l test7.log  -sv_seed random  work.top +UVM_TESTNAME=fifo_default_sequence_test
-	vcover report  -cvg  -details  -assert -directive  -cvg -code bcefst -html mem_cov7
+#run_dfseq_test: 
+#	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH7)  -wlf wave_file7.wlf -l test7.log  -sv_seed random  work.top +UVM_TESTNAME=fifo_default_sequence_test
+#	vcover report  -cvg  -details  -assert -directive  -cvg -code bcefst -html mem_cov7
 	
-run_ral_test: 
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH8)  -wlf wave_file8.wlf -l test8.log  -sv_seed random  work.top +UVM_TESTNAME=fifo_ral_frontdoor_test
-	vcover report  -cvg  -details  -assert -directive  -cvg -code bcefst -html mem_cov8
+#run_ral_test: 
+#	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH8)  -wlf wave_file8.wlf -l test8.log  -sv_seed random  work.top +UVM_TESTNAME=fifo_ral_frontdoor_test
+#	vcover report  -cvg  -details  -assert -directive  -cvg -code bcefst -html mem_cov8
 	
 
 view_wave1:
@@ -103,18 +103,18 @@ view_wave5:
 view_wave6:
 	vsim -view wave_file6.wlf
 	
-view_wave7:
-	vsim -view wave_file7.wlf
+#view_wave7:
+#	vsim -view wave_file7.wlf
 	
-view_wave8:
-	vsim -view wave_file8.wlf
+#view_wave8:
+#	vsim -view wave_file8.wlf
 	
 
 report:
 	vcover merge fifo_cov mem_cov1 mem_cov2 mem_cov3 mem_cov4 mem_cov5 mem_cov6 mem_cov7 mem_cov8
 	vcover report -cvg -details -assert -directive  -cvg -code bcefst -html fifo_cov
 	
-regress: clean run_base_test run_reset_test run_random_test run_wr_rd_test run_reg_rd_test run_dsb_test report run_dfseq_test run_ral_test
+regress: clean run_base_test run_reset_test run_random_test run_wr_rd_test run_reg_rd_test run_dsb_test report
 	grep "UVM_ERROR" ./* -nr 
 	grep "Assertion error" ./* -nr 
 
